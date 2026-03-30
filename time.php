@@ -1,17 +1,19 @@
 <?
 include "banc_time.php";
 
-if (isset($_POST["bt_salvar"])) {
-    $nome_time = $_POST["nome_time"];
-    
-    
-    $sql = "INSERT INTO time (nome) VALUES ('$nome_time')";
-    
+if (isset($_POST["botao"])) {
+    $nome = $_POST["nome_time"];
+
+    if (isset($_POST["id_time"])) {
+        $id = $_POST["id_time"];
+        $sql = "UPDATE time SET nome = '$nome' WHERE id = $id";
+    } 
+    else {
+        $sql = "INSERT INTO time (nome) VALUES ('$nome')";
+    }
     if ($conn->query($sql)) {
         header("Location: time.php");
         exit();
-    } else {
-        echo "Erro ao salvar: " . $conn->error;
     }
 }
 
@@ -47,33 +49,32 @@ $resultado = $conn->query("SELECT * FROM time ORDER BY id DESC");
     </style>
 </head>
 <body>
-<? if ($times_editar): ?>
-<h1>Editando Time</h1>
-<input type="hidden" name="id_time" value=" <? echo $time_editar["id"]; ?>" >
-    <form method="POST">
-        <label>Nome do Time:</label>
-        <input type="text" name="nome_time" required>
-        <br><br>
-        <label>Logo:</label>
-        <input type="file" name="logo_time">
-        <br><br>
-        <button type="submit" name="bt_salvar">Salvar Time</button>
-    </form>
+<?php if ($times_editar): ?>
+       
+        <form method="POST" action="time.php">
+            <h1>Editando Time: <?php echo $times_editar['nome']; ?></h1>
+            <input type="hidden" name="id_time" value="<?php echo $times_editar['id']; ?>">
+            
+            <label>Novo Nome:</label>
+            <input type="text" name="nome_time" value="<?php echo $times_editar['nome']; ?>" required>
+            <br><br>
+            <button type="submit" name="botao">Atualizar Dados</button>
+            <a href="time.php">Cancelar</a>
+        </form>
 
-<?php else: ?>
-
-    <h1>Cadastro do time</h1>
-
-    <form method="POST" action="time.php" enctype="multipart/form-data">
-        <label>Nome do Time:</label>
-        <input type="text" name="nome_time" required>
-        <br><br>
-        <label>Logo:</label>
-        <input type="file" name="logo_time">
-        <br><br>
-        <button type="submit" name="bt_salvar">Salvar Time</button>
-    </form>
-	<?php endif; ?>
+    <?php else: ?>
+  
+        <h1>Novo Time</h1>
+        <form method="POST" action="time.php" enctype="multipart/form-data">
+            <label>Nome do Time:</label>
+            <input type="text" name="nome_time" required>
+            <br><br>
+            <label>Logo:</label>
+            <input type="file" name="logo_time">
+            <br><br>
+            <button type="submit" name="botao">Salvar Time</button>
+        </form>
+    <?php endif; ?>
 
     <hr>
 
