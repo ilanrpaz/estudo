@@ -3,13 +3,17 @@ include "banc_time.php";
 
 if (isset($_POST["botao"])) {
     $nome = $_POST["nome_time"];
+	$foto = $_FILES['logo_time']['name']; 
+    $caminho = "uploads/" . $foto;
+	
+	move_uploaded_file($_FILES['logo_time']['tmp_name'], $caminho);
 
     if (isset($_POST["id_time"])) {
         $id = $_POST["id_time"];
-        $sql = "UPDATE time SET nome = '$nome' WHERE id = $id";
+        $sql = "UPDATE time SET nome = '$nome', logo_url = '$foto' WHERE id = $id";
     } 
     else {
-        $sql = "INSERT INTO time (nome) VALUES ('$nome')";
+        $sql = "INSERT INTO time (nome, logo_url) VALUES ('$nome', '$foto')";
     }
     if ($conn->query($sql)) {
         header("Location: time.php");
@@ -51,7 +55,7 @@ $resultado = $conn->query("SELECT * FROM time ORDER BY id DESC");
 <body>
 <?php if ($times_editar): ?>
        
-        <form method="POST" action="time.php">
+        <form method="POST" action="time.php" enctype="multipart/form-data">
             <h1>Editando Time: <?php echo $times_editar['nome']; ?></h1>
             <input type="hidden" name="id_time" value="<?php echo $times_editar['id']; ?>">
             
@@ -82,6 +86,7 @@ $resultado = $conn->query("SELECT * FROM time ORDER BY id DESC");
         <thead>
             <tr>
                 <th>Time</th>
+				 <th>Escudo</th>
                 <th>Ações</th>
             </tr>
         </thead>
@@ -91,6 +96,8 @@ $resultado = $conn->query("SELECT * FROM time ORDER BY id DESC");
                 <tr>
                     <td><?php echo $linha['nome']; ?></td>
                     <td>
+					<img src="uploads/<?php echo $linha['logo_url']; ?>" width="50"></td>
+<td>
 						<a href="?editar=<?php echo $linha['id']; ?>" style="text-decoration:none;">✏️</a>
                         <a href="?excluir=<?php echo $linha['id']; ?>" style="text-decoration:none;" onclick="return confirm('Deseja apagar?')">❌</a>
                     </td>
