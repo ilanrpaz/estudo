@@ -21,6 +21,12 @@ if (isset($_GET['excluir'])) {
     header("Location: time.php");
     exit();
 }
+$times_editar = null;
+if (isset($_GET['editar'])) {
+    $id_edit = $_GET['editar'];
+    $resul_edit = $conn->query("SELECT * FROM time WHERE id = $id_edit");
+    $times_editar = $resul_edit->fetch_assoc();
+}
 $resultado = $conn->query("SELECT * FROM time ORDER BY id DESC");
 ?>
 
@@ -33,13 +39,31 @@ $resultado = $conn->query("SELECT * FROM time ORDER BY id DESC");
         table { width: 50%; border-collapse: collapse; margin-top: 20px; }
         th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
 		tr:hover { background-color: #f9f9f9; }
-		button { background-color: #28a745; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
-        button:hover { background-color: #218838; }
+			button { background-color: #28a745; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
+			button:hover { background-color: #218838; }
+		form { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: inline-block; }
+        input[type="text"] { padding: 8px; border: 1px solid #ccc; border-radius: 4px; width: 250px; }
+        
     </style>
 </head>
 <body>
-    <h1>Novo Time</h1>
-    
+<? if ($times_editar): ?>
+<h1>Editando Time</h1>
+<input type="hidden" name="id_time" value=" <? echo $time_editar["id"]; ?>" >
+    <form method="POST">
+        <label>Nome do Time:</label>
+        <input type="text" name="nome_time" required>
+        <br><br>
+        <label>Logo:</label>
+        <input type="file" name="logo_time">
+        <br><br>
+        <button type="submit" name="bt_salvar">Salvar Time</button>
+    </form>
+
+<?php else: ?>
+
+    <h1>Cadastro do time</h1>
+
     <form method="POST" action="time.php" enctype="multipart/form-data">
         <label>Nome do Time:</label>
         <input type="text" name="nome_time" required>
@@ -49,6 +73,7 @@ $resultado = $conn->query("SELECT * FROM time ORDER BY id DESC");
         <br><br>
         <button type="submit" name="bt_salvar">Salvar Time</button>
     </form>
+	<?php endif; ?>
 
     <hr>
 
@@ -65,7 +90,8 @@ $resultado = $conn->query("SELECT * FROM time ORDER BY id DESC");
                 <tr>
                     <td><?php echo $linha['nome']; ?></td>
                     <td>
-                         <a href="?excluir=<?php echo $linha['id']; ?>" style="text-decoration:none;" onclick="return confirm('Deseja apagar?')">❌</a>
+						<a href="?editar=<?php echo $linha['id']; ?>" style="text-decoration:none;">✏️</a>
+                        <a href="?excluir=<?php echo $linha['id']; ?>" style="text-decoration:none;" onclick="return confirm('Deseja apagar?')">❌</a>
                     </td>
                 </tr>
             <?php endwhile; ?>
