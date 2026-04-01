@@ -1,23 +1,24 @@
 <?php
 include 'conexao.php';
 
-
-if(isset($_POST['bt_salvar'])){
+if(isset($_POST['btn_enviar'])){
     $casa = $_POST['time_casa'];
     $fora = $_POST['time_fora'];
     $gc   = $_POST['gols_casa'];
     $gf   = $_POST['gols_fora'];
     $data = $_POST['data_jogo'];
 
- 
-    $sql = "INSERT INTO partidas (time_casa, time_fora, gols_casa, gols_fora, data_jogo) 
-            VALUES ('$casa', '$fora, $gc, $gf, '$data')";
-    
-    $conn->query($sql);
+    if($casa != $fora){
+        $conn->query("INSERT INTO partidas (time_casa, time_fora, gols_casa, gols_fora, data_jogo) 
+                      VALUES ('$casa', '$fora', '$gc', '$gf', '$data')");
+        header("location: partidas.php");
+    } else {
+        echo "<script>alert('Selecione times diferentes!');</script>";
+    }
 }
 
-
-$times = $conn->query("SELECT nome FROM time");
+$times = $conn->query("SELECT nome FROM time ORDER BY nome ASC");
+$jogos = $conn->query("SELECT * FROM partidas ORDER BY data_jogo DESC");
 ?>
 
 <!DOCTYPE html>
