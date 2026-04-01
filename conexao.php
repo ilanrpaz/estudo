@@ -10,17 +10,23 @@ if ($conn->connect_error) {
     die("Erro de conexão: " . $conn->connect_error);
 }
 
-$sql_banc = "CREATE DATABASE IF NOT EXISTS $banco"; 
-$conn->query($sql_banc);
 
+$conn->query("CREATE DATABASE IF NOT EXISTS $banco");
 $conn->select_db($banco); 
 
-$sql_tabela = "CREATE TABLE IF NOT EXISTS jogadores (
+
+$conn->query("CREATE TABLE IF NOT EXISTS jogadores (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
     time VARCHAR(100) DEFAULT 'Sem Time'
-)";
-$conn->query($sql_tabela);
+)");
+
+
+$conn->query("CREATE TABLE IF NOT EXISTS time (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    logo_url VARCHAR(255)
+)");
 
 $sql_partidas = "CREATE TABLE IF NOT EXISTS partidas (
     id INT AUTO_INCREMENT PRIMARY KEY,
