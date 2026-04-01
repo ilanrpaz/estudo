@@ -21,4 +21,14 @@ $sql_tabela = "CREATE TABLE IF NOT EXISTS jogadores (
     time VARCHAR(100) DEFAULT 'Sem Time'
 )";
 $conn->query($sql_tabela);
+
+$sql_partidas = "CREATE TABLE IF NOT EXISTS partidas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    time_casa VARCHAR(100),
+    time_fora VARCHAR(100),
+    gols_casa INT DEFAULT 0,
+    gols_fora INT DEFAULT 0,
+    data_jogo DATE 
+)";
+$conn->query($sql_partidas);
 ?>
