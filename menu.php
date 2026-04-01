@@ -6,22 +6,23 @@
         display: flex;
         justify-content: center;
         gap: 25px;
+        border-radius: 0 0 10px 10px;
     }
     .menu-superior a {
         color: #ecf0f1;
         text-decoration: none;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-family: 'Segoe UI', sans-serif;
         font-weight: bold;
         font-size: 18px;
+        transition: 0.3s;
     }
     .menu-superior a:hover {
         color: #3498db;
-        border-bottom: 2px solid #3498db;
     }
 </style>
 
 <nav class="menu-superior">
     <a href="time.php">Times</a>
-    <a href="teste.php">Jogadores</a> 
+    <a href="teste.php">Jogadores</a>
     <a href="partidas.php">Partidas</a>
 </nav>

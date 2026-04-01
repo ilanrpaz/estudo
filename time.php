@@ -1,5 +1,5 @@
 <?
-include "banc_time.php";
+include "conexao.php";
 
 if (isset($_POST["botao"])) {
     $nome = $_POST["nome_time"];
@@ -122,6 +122,8 @@ $resultado = $conn->query("SELECT * FROM time ORDER BY id DESC");
     </style>
 </head>
 <body>
+<?php include 'menu.php'; ?>
+
 <?php if ($times_editar): ?>
        
         <form method="POST" action="time.php" enctype="multipart/form-data">
