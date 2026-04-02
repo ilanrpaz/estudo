@@ -183,7 +183,7 @@ $proximos_jogos = $conn->query("SELECT * FROM partidas ORDER BY data_jogo ASC");
 
                 <div class="campo">
                     <label>Data e Horário do Confronto</label>
-                    <input type="datetime-local" name="data_jogo" required>
+                    <input type="datetime-local" name="data_jogo" step="1" required>
                 </div>
 
                 <button type="submit" name="btn_agendar">Confirmar Agendamento</button>
@@ -201,16 +201,19 @@ $proximos_jogos = $conn->query("SELECT * FROM partidas ORDER BY data_jogo ASC");
             <th>Confronto</th>
         </tr>
     </thead>
-    <tbody>
-        <?php while($jogo = $proximos_jogos->fetch_assoc()): ?>
-            <tr>
-                <td class="data-txt"><?php echo date('d/m/Y H:i', strtotime($jogo['data_jogo'])); ?></td>
-                <td class="confronto-txt">
-                    <?php echo $jogo['time_casa']; ?> <span>X</span> <?php echo $jogo['time_fora']; ?>
-                </td>
-            </tr>
-        <?php endwhile; ?>
-    </tbody>
+   <tbody>
+    <?php while($jogo = $proximos_jogos->fetch_assoc()): ?>
+        <tr>
+            <td class="data-txt">
+                <?php echo date('d/m/Y H:i', strtotime($jogo['data_jogo'])); ?>
+            </td>
+
+            <td class="confronto-txt">
+                <?php echo $jogo['time_casa']; ?> <span>X</span> <?php echo $jogo['time_fora']; ?>
+            </td>
+        </tr>
+    <?php endwhile; ?>
+</tbody>
 </table>
         </section>
 
