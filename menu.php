@@ -25,4 +25,5 @@
     <a href="time.php">Times</a>
     <a href="teste.php">Jogadores</a>
     <a href="partidas.php">Partidas</a>
+	<a href="torneio.php">torneio</a>
 </nav>
