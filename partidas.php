@@ -1,223 +1,135 @@
 <?php
 include "conexao.php";
 
+if (isset($_GET['excluir'])) {
+    $id_excluir = $_GET['excluir'];
+    $conn->query("DELETE FROM partidas WHERE id = $id_excluir");
+    header("Location: partidas.php");
+    exit();
+}
+
+
 if (isset($_POST["btn_agendar"])) {
     $casa = $_POST["time_casa"];
     $fora = $_POST["time_fora"];
-    $data_agendada = $_POST["data_jogo"];
+
+    $data_completa = $_POST["data_dia"] . " " . $_POST["data_hora"];
+    $torneio = !empty($_POST["torneio_id"]) ? $_POST["torneio_id"] : "NULL";
 
     if ($casa != $fora) {
-        $sql = "INSERT INTO partidas (time_casa, time_fora, data_jogo, gols_casa, gols_fora) 
-                VALUES ('$casa', '$fora', '$data_agendada', 0, 0)";
+        $sql = "INSERT INTO partidas (time_casa, time_fora, data_jogo, gols_casa, gols_fora, torneio_id) 
+                VALUES ('$casa', '$fora', '$data_completa', 0, 0, $torneio)";
         
         if ($conn->query($sql)) {
             header("Location: partidas.php?agendado=1");
             exit();
         }
-    } else {
-        echo "<script>alert('Um time não pode jogar contra si mesmo!');</script>";
     }
 }
+
 $times = $conn->query("SELECT nome FROM time ORDER BY nome ASC");
-$proximos_jogos = $conn->query("SELECT * FROM partidas ORDER BY data_jogo ASC");
+$torneios = $conn->query("SELECT * FROM torneios ORDER BY nome ASC");
+
+$proximos_jogos = $conn->query("SELECT p.*, t.nome as nome_torneio 
+                                FROM partidas p 
+                                LEFT JOIN torneios t ON p.torneio_id = t.id 
+                                ORDER BY data_jogo ASC");
 ?>
 
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <title>Agendar Partidas | Elite League</title>
-	<style>
-    :root {
-        --bg: #ffffff;
-        --text: #1a1a1a;
-        --primary: #000000;
-        --border: #e5e7eb;
-        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    }
-
-    body { 
-        font-family: 'Segoe UI', system-ui, sans-serif; 
-        background-color: var(--bg); 
-        color: var(--text); 
-        margin: 0; padding: 0; 
-        display: flex; flex-direction: column; align-items: center; 
-    }
-
-    .container { width: 90%; max-width: 900px; padding: 40px 0; }
-
-
-    .agendador { 
-        background: #fff; 
-        padding: 40px; 
-        border-radius: 12px;
-        border: 1px solid var(--border);
-        box-shadow: var(--shadow);
-        margin-bottom: 50px;
-    }
-
-    h1, h2 { 
-        font-size: 1.5rem; 
-        font-weight: 800; 
-        text-transform: uppercase; 
-        margin-bottom: 25px;
-        letter-spacing: -0.5px;
-    }
-
-    .campo { margin-bottom: 20px; }
-
-    label { 
-        display: block; 
-        margin-bottom: 8px; 
-        font-weight: 600; 
-        font-size: 0.85rem;
-        color: #4b5563;
-        text-transform: uppercase;
-    }
-
-    select, input[type="datetime-local"] { 
-        width: 100%; padding: 12px 15px; 
-        border: 1px solid var(--border); 
-        border-radius: 8px;
-        font-size: 1rem;
-        background-color: #f9fafb;
-        font-family: inherit;
-    }
-
-    button { 
-        background: var(--primary); 
-        color: #fff; border: none; 
-        padding: 16px; width: 100%;
-        border-radius: 8px;
-        font-weight: 700;
-        text-transform: uppercase;
-        cursor: pointer; 
-        transition: 0.2s;
-        margin-top: 10px;
-        letter-spacing: 1px;
-    }
-
-    button:hover { opacity: 0.8; transform: translateY(-1px); }
-
-
-    table { 
-        width: 100%; 
-        border-collapse: collapse; 
-        background: #fff;
-    }
-
-    th { 
-        text-align: left; 
-        padding: 15px 20px;
-        background: #f3f4f6;
-        border-bottom: 2px solid var(--primary);
-        font-size: 0.75rem;
-        text-transform: uppercase;
-        color: #374151;
-    }
-
-    td { 
-        padding: 18px 20px; 
-        border-bottom: 1px solid var(--border); 
-        font-size: 1rem;
-    }
-
-    tr:hover { background-color: #f9fafb; }
-
-    
-    .data-txt {
-        font-weight: 700;
-        color: #111;
-        font-family: monospace;
-        font-size: 1.1rem;
-    }
-
-    .confronto-txt {
-        font-weight: 600;
-        color: #374151;
-    }
-
-    .confronto-txt span { color: #999; margin: 0 10px; }
-</style>
+    <title>Agendar Partida</title>
+    <style>
+        :root { --bg: #ffffff; --primary: #000000; --border: #e5e7eb; }
+        body { font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; }
+        .container { width: 90%; max-width: 900px; padding: 20px; }
+        .card { background: #fff; padding: 30px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 30px; }
+        .grid-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 15px; border-bottom: 1px solid #eee; text-align: left; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; text-transform: uppercase; }
+        .amistoso { background: #e5e7eb; color: #666; }
+        .torneio { background: #000; color: #fff; }
+        .btn-excluir { color: red; text-decoration: none; font-weight: bold; font-size: 1.2rem; }
+    </style>
 </head>
 <body>
-
     <?php include 'menu.php'; ?>
 
     <div class="container">
-        
-        <section class="agendador">
-            <h1>📅 Agendar Novo Jogo</h1>
-            
-            <?php if(isset($_GET['agendado'])): ?>
-                <p style="color: green; font-weight: bold;">✓ Jogo agendado com sucesso!</p>
-            <?php endif; ?>
+        <div class="card">
+            <h1>📅 Agendar Confronto</h1>
+            <form method="POST">
+                <div class="grid-campos">
+                    <div class="campo">
+                        <label>Mandante</label>
+                        <select name="time_casa" required>
+                            <?php $times->data_seek(0); while($t = $times->fetch_assoc()) echo "<option value='".$t['nome']."'>".$t['nome']."</option>"; ?>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label>Visitante</label>
+                        <select name="time_fora" required>
+                            <?php $times->data_seek(0); while($t = $times->fetch_assoc()) echo "<option value='".$t['nome']."'>".$t['nome']."</option>"; ?>
+                        </select>
+                    </div>
+                </div>
 
-            <form action="partidas.php" method="POST">
-                
-                <div class="campo">
-                    <label>Time da Casa (Mandante)</label>
-                    <select name="time_casa" required>
-                        <option value="">Selecione o time...</option>
-                        <?php 
-                        $times->data_seek(0); 
-                        while($t = $times->fetch_assoc()): 
-                        ?>
-                            <option value="<?php echo $t['nome']; ?>"><?php echo $t['nome']; ?></option>
-                        <?php endwhile; ?>
+                <div class="grid-campos" style="margin-top:15px;">
+                    <div class="campo">
+                        <label>Data</label>
+                        <input type="date" name="data_dia" required>
+                    </div>
+                    <div class="campo">
+                        <label>Horário</label>
+                        <input type="time" name="data_hora" required>
+                    </div>
+                </div>
+
+                <div class="campo" style="margin-top:15px;">
+                    <label>Tipo de Competição</label>
+                    <select name="torneio_id">
+                        <option value="">Amistoso (Nenhum campeonato)</option>
+                        <?php while($tor = $torneios->fetch_assoc()) echo "<option value='".$tor['id']."'>🏆 ".$tor['nome']."</option>"; ?>
                     </select>
                 </div>
 
-                <div class="campo">
-                    <label>Time Visitante</label>
-                    <select name="time_fora" required>
-                        <option value="">Selecione o time...</option>
-                        <?php 
-                        $times->data_seek(0);
-                        while($t = $times->fetch_assoc()): 
-                        ?>
-                            <option value="<?php echo $t['nome']; ?>"><?php echo $t['nome']; ?></option>
-                        <?php endwhile; ?>
-                    </select>
-                </div>
-
-                <div class="campo">
-                    <label>Data e Horário do Confronto</label>
-                    <input type="datetime-local" name="data_jogo" step="1" required>
-                </div>
-
-                <button type="submit" name="btn_agendar">Confirmar Agendamento</button>
+                <button type="submit" name="btn_agendar" style="background:#000; color:#fff; width:100%; padding:15px; border-radius:8px; margin-top:20px; cursor:pointer;">Confirmar Jogo</button>
             </form>
-        </section>
+        </div>
 
-        <hr>
-
-        <section class="lista-jogos">
-            <h2>🗓️ Calendário de Jogos</h2>
-            <table class="tabela-jogos">
-    <thead>
-        <tr>
-            <th>Data / Hora</th>
-            <th>Confronto</th>
-        </tr>
-    </thead>
-   <tbody>
-    <?php while($jogo = $proximos_jogos->fetch_assoc()): ?>
-        <tr>
-            <td class="data-txt">
-                <?php echo date('d/m/Y H:i', strtotime($jogo['data_jogo'])); ?>
-            </td>
-
-            <td class="confronto-txt">
-                <?php echo $jogo['time_casa']; ?> <span>X</span> <?php echo $jogo['time_fora']; ?>
-            </td>
-        </tr>
-    <?php endwhile; ?>
-</tbody>
-</table>
-        </section>
-
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Hora</th>
+                    <th>Confronto</th>
+                    <th>Competição</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php while($jogo = $proximos_jogos->fetch_assoc()): ?>
+                    <tr>
+                        <td><strong><?php echo date('d/m/Y', strtotime($jogo['data_jogo'])); ?></strong></td>
+                        <td><?php echo date('H:i', strtotime($jogo['data_jogo'])); ?></td>
+                        <td><?php echo $jogo['time_casa']; ?> <span style="color:#999">X</span> <?php echo $jogo['time_fora']; ?></td>
+                        <td>
+                            <?php if($jogo['nome_torneio']): ?>
+                                <span class="badge torneio">🏆 <?php echo $jogo['nome_torneio']; ?></span>
+                            <?php else: ?>
+                                <span class="badge amistoso">Amistoso</span>
+                            <?php endif; ?>
+                        </td>
+                        <td>
+                            <a href="?excluir=<?php echo $jogo['id']; ?>" class="btn-excluir" onclick="return confirm('Excluir partida?')">❌</a>
+                        </td>
+                    </tr>
+                <?php endwhile; ?>
+            </tbody>
+        </table>
     </div>
-
 </body>
 </html>
