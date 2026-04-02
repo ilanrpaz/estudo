@@ -27,6 +27,118 @@ $proximos_jogos = $conn->query("SELECT * FROM partidas ORDER BY data_jogo ASC");
 <head>
     <meta charset="UTF-8">
     <title>Agendar Partidas | Elite League</title>
+	<style>
+    :root {
+        --bg: #ffffff;
+        --text: #1a1a1a;
+        --primary: #000000;
+        --border: #e5e7eb;
+        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    body { 
+        font-family: 'Segoe UI', system-ui, sans-serif; 
+        background-color: var(--bg); 
+        color: var(--text); 
+        margin: 0; padding: 0; 
+        display: flex; flex-direction: column; align-items: center; 
+    }
+
+    .container { width: 90%; max-width: 900px; padding: 40px 0; }
+
+
+    .agendador { 
+        background: #fff; 
+        padding: 40px; 
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        margin-bottom: 50px;
+    }
+
+    h1, h2 { 
+        font-size: 1.5rem; 
+        font-weight: 800; 
+        text-transform: uppercase; 
+        margin-bottom: 25px;
+        letter-spacing: -0.5px;
+    }
+
+    .campo { margin-bottom: 20px; }
+
+    label { 
+        display: block; 
+        margin-bottom: 8px; 
+        font-weight: 600; 
+        font-size: 0.85rem;
+        color: #4b5563;
+        text-transform: uppercase;
+    }
+
+    select, input[type="datetime-local"] { 
+        width: 100%; padding: 12px 15px; 
+        border: 1px solid var(--border); 
+        border-radius: 8px;
+        font-size: 1rem;
+        background-color: #f9fafb;
+        font-family: inherit;
+    }
+
+    button { 
+        background: var(--primary); 
+        color: #fff; border: none; 
+        padding: 16px; width: 100%;
+        border-radius: 8px;
+        font-weight: 700;
+        text-transform: uppercase;
+        cursor: pointer; 
+        transition: 0.2s;
+        margin-top: 10px;
+        letter-spacing: 1px;
+    }
+
+    button:hover { opacity: 0.8; transform: translateY(-1px); }
+
+
+    table { 
+        width: 100%; 
+        border-collapse: collapse; 
+        background: #fff;
+    }
+
+    th { 
+        text-align: left; 
+        padding: 15px 20px;
+        background: #f3f4f6;
+        border-bottom: 2px solid var(--primary);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: #374151;
+    }
+
+    td { 
+        padding: 18px 20px; 
+        border-bottom: 1px solid var(--border); 
+        font-size: 1rem;
+    }
+
+    tr:hover { background-color: #f9fafb; }
+
+    
+    .data-txt {
+        font-weight: 700;
+        color: #111;
+        font-family: monospace;
+        font-size: 1.1rem;
+    }
+
+    .confronto-txt {
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .confronto-txt span { color: #999; margin: 0 10px; }
+</style>
 </head>
 <body>
 
@@ -48,7 +160,7 @@ $proximos_jogos = $conn->query("SELECT * FROM partidas ORDER BY data_jogo ASC");
                     <select name="time_casa" required>
                         <option value="">Selecione o time...</option>
                         <?php 
-                        $times->data_seek(0); // Volta pro início da lista
+                        $times->data_seek(0); 
                         while($t = $times->fetch_assoc()): 
                         ?>
                             <option value="<?php echo $t['nome']; ?>"><?php echo $t['nome']; ?></option>
@@ -61,7 +173,7 @@ $proximos_jogos = $conn->query("SELECT * FROM partidas ORDER BY data_jogo ASC");
                     <select name="time_fora" required>
                         <option value="">Selecione o time...</option>
                         <?php 
-                        $times->data_seek(0); // Volta pro início de novo para o segundo select
+                        $times->data_seek(0);
                         while($t = $times->fetch_assoc()): 
                         ?>
                             <option value="<?php echo $t['nome']; ?>"><?php echo $t['nome']; ?></option>
@@ -94,7 +206,7 @@ $proximos_jogos = $conn->query("SELECT * FROM partidas ORDER BY data_jogo ASC");
             <tr>
                 <td class="data-txt"><?php echo date('d/m/Y H:i', strtotime($jogo['data_jogo'])); ?></td>
                 <td class="confronto-txt">
-                    <?php echo $jogo['time_casa']; ?> <span>VS</span> <?php echo $jogo['time_fora']; ?>
+                    <?php echo $jogo['time_casa']; ?> <span>X</span> <?php echo $jogo['time_fora']; ?>
                 </td>
             </tr>
         <?php endwhile; ?>
