@@ -45,7 +45,7 @@ $lista_torneios = $conn->query("SELECT * FROM torneios ORDER BY id DESC");
         <?php while($t = $lista_torneios->fetch_assoc()): ?>
             <div class="item-torneio">
                 <span><?php echo $t['nome']; ?></span>
-                <a href="ver_torneio.php?id=<?php echo $t['id']; ?>" class="btn-ver">GERENCIAR JOGOS</a>
+                <a href="torneio2.php?id=<?php echo $t['id']; ?>" class="btn-ver">GERENCIAR JOGOS</a>
             </div>
         <?php endwhile; ?>
     </div>
