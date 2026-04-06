@@ -71,7 +71,7 @@ if (isset($_GET['rem_id'])) {
                 </table>
             </div>
 
-            <p><small>Jogador Disponível:</small></p>
+            <p>Jogador Disponível:</p>
             <table>
                 <?php
                 $j_casa = $conn->query("SELECT * FROM jogadores WHERE time = '$time_casa' AND id NOT IN (SELECT jogador_id FROM escalacao WHERE partida_id = $partida_id) ORDER BY nome");
@@ -102,7 +102,7 @@ if (isset($_GET['rem_id'])) {
                 </table>
             </div>
 
-            <p><small>Jogador Disponível:</small></p>
+            <p>Jogador Disponível:</p>
             <table>
                 <?php
                 $j_fora = $conn->query("SELECT * FROM jogadores WHERE time = '$time_fora' AND id NOT IN (SELECT jogador_id FROM escalacao WHERE partida_id = $partida_id) ORDER BY nome");
