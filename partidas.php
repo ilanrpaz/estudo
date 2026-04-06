@@ -112,38 +112,10 @@ $proximos_jogos = $conn->query("SELECT p.*, t.nome as nome_torneio
             </thead>
             <tbody>
     <?php while($jogo = $proximos_jogos->fetch_assoc()): ?>
-        <?php
-            $casa = $jogo['time_casa'];
-            $fora = $jogo['time_fora'];
-
-            $res_casa = $conn->query("SELECT nome FROM jogadores WHERE time = '$casa'");
-            
-            $res_fora = $conn->query("SELECT nome FROM jogadores WHERE time = '$fora'");
-        ?>
         <tr>
             <td><strong><?php echo date('d/m/Y', strtotime($jogo['data_jogo'])); ?></strong></td>
             <td><?php echo date('H:i', strtotime($jogo['data_jogo'])); ?></td>
-            
-            <td>
-                <div style="display: flex; gap: 20px; align-items: flex-start;">
-                    <div style="text-align: right; flex: 1;">
-                        <strong><?php echo $casa; ?></strong>
-                        <ul style="list-style: none; padding: 0; margin-top: 5px; font-size: 0.8rem; color: #666;">
-                            <?php while($p = $res_casa->fetch_assoc()) echo "<li>".$p['nome']."</li>"; ?>
-                        </ul>
-                    </div>
-
-                    <span style="color:#999; font-weight: bold; margin-top: 2px;">X</span>
-
-                    <div style="text-align: left; flex: 1;">
-                        <strong><?php echo $fora; ?></strong>
-                        <ul style="list-style: none; padding: 0; margin-top: 5px; font-size: 0.8rem; color: #666;">
-                            <?php while($p = $res_fora->fetch_assoc()) echo "<li>".$p['nome']."</li>"; ?>
-                        </ul>
-                    </div>
-                </div>
-            </td>
-
+            <td><?php echo $jogo['time_casa']; ?> <span style="color:#999">X</span> <?php echo $jogo['time_fora']; ?></td>
             <td>
                 <?php if($jogo['nome_torneio']): ?>
                     <span class="badge torneio">🏆 <?php echo $jogo['nome_torneio']; ?></span>
@@ -151,7 +123,11 @@ $proximos_jogos = $conn->query("SELECT p.*, t.nome as nome_torneio
                     <span class="badge amistoso">Amistoso</span>
                 <?php endif; ?>
             </td>
-            <td>
+            <td style="display: flex; align-items: center; gap: 15px;">
+                <a href="buscar.php?partida_id=<?php echo $jogo['id']; ?>&time_casa=<?php echo urlencode($jogo['time_casa']); ?>&time_fora=<?php echo urlencode($jogo['time_fora']); ?>" style="text-decoration: none; color: #000; font-weight: bold; font-size: 0.8rem; border: 1px solid #000; padding: 5px 10px; border-radius: 4px;">
+                    📋 ESCALAÇÃO
+                </a>
+
                 <a href="?excluir=<?php echo $jogo['id']; ?>" class="btn-excluir" onclick="return confirm('Excluir partida?')">❌</a>
             </td>
         </tr>
