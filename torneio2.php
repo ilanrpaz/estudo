@@ -1,130 +1,106 @@
-<<?php
+<?php
 include "conexao.php";
 
+$id_torneio = intval($_GET['id']);
+
+if (isset($_POST['inscrever_time'])) {
+    $nome_time = $_POST['nome_time'];
+    $conn->query("INSERT INTO inscricoes (torneio_id, time_nome) VALUES ($id_torneio, '$nome_time')");
+    header("Location: torneio2.php?id=$id_torneio");
+    exit();
+}
+
 if (isset($_POST['gerar_chaves'])) {
+    $res_inscritos = $conn->query("SELECT time_nome FROM inscricoes WHERE torneio_id = $id_torneio");
     $times_array = [];
-    $res_times->data_seek(0); 
-    while($t = $res_times->fetch_assoc()) {
-        $times_array[] = $t['time_nome'];
-    }
+    while($row = $res_inscritos->fetch_assoc()) { $times_array[] = $row['time_nome']; }
 
-    
     shuffle($times_array);
-
 
     for ($i = 0; $i < count($times_array); $i += 2) {
         if (isset($times_array[$i+1])) {
             $casa = $times_array[$i];
             $fora = $times_array[$i+1];
-            $data_fake = date('Y-m-d H:i:s'); 
-            
-            $conn->query("INSERT INTO partidas (time_casa, time_fora, data_jogo, torneio_id) 
-                          VALUES ('$casa', '$fora', '$data_fake', $id_torneio)");
+            $data_fake = date('Y-m-d H:i:s');
+            $conn->query("INSERT INTO partidas (time_casa, time_fora, data_jogo, torneio_id) VALUES ('$casa', '$fora', '$data_fake', $id_torneio)");
         }
     }
     header("Location: torneio2.php?id=$id_torneio");
     exit();
 }
 
-if (!isset($_GET['id'])) {
-    header("Location: torneio.php"); 
-    exit();
-}
-
-$id_torneio = intval($_GET['id']); 
-
-$res = $conn->query("SELECT * FROM torneios WHERE id = $id_torneio");
-$torneio = $res->fetch_assoc();
-
-$res_total = $conn->query("SELECT COUNT(*) as total FROM partidas WHERE torneio_id = $id_torneio");
-$total_jogos = $res_total->fetch_assoc()['total'];
-
-$res_times = $conn->query("SELECT DISTINCT time_nome FROM (
-    SELECT time_casa AS time_nome FROM partidas WHERE torneio_id = $id_torneio
-    UNION
-    SELECT time_fora AS time_nome FROM partidas WHERE torneio_id = $id_torneio
-) as competidores ORDER BY time_nome ASC");
-
-$jogos = $conn->query("SELECT * FROM partidas WHERE torneio_id = $id_torneio ORDER BY data_jogo ASC");
+$torneio = $conn->query("SELECT * FROM torneios WHERE id = $id_torneio")->fetch_assoc();
+$times_disponiveis = $conn->query("SELECT nome FROM time ORDER BY nome ASC");
+$times_inscritos = $conn->query("SELECT * FROM inscricoes WHERE torneio_id = $id_torneio");
+$jogos = $conn->query("SELECT * FROM partidas WHERE torneio_id = $id_torneio ORDER BY id ASC");
+$total_jogos = $jogos->num_rows;
 ?>
 
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <title>Visualizar Torneio</title>
+    <title>Gerenciar Torneio</title>
     <style>
-        body { font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; background: #f4f7f6; padding: 20px; }
-        .box { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); width: 100%; max-width: 800px; }
-        
-        /* Estilo dos Cards de Resumo */
-        .resumo-container { display: flex; gap: 15px; margin: 20px 0; }
-        .card-estatistica { flex: 1; padding: 15px; border-radius: 8px; border: 1px solid #eee; }
-        .card-preto { background: #000; color: #fff; }
-        
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .box { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 800px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+        .card-p { background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #ddd; }
+        select, button { width: 100%; padding: 10px; border-radius: 6px; margin-top: 5px; cursor: pointer; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { border-bottom: 1px solid #eee; padding: 12px; text-align: left; }
-        th { background: #f8f9fa; color: #666; font-size: 0.9rem; }
-        .voltar { text-decoration: none; color: #666; font-size: 0.9rem; margin-bottom: 10px; display: inline-block; }
+        th, td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; }
+        .btn-sorteio { background: #000; color: #fff; font-weight: bold; border: none; margin-top: 20px; padding: 15px; }
     </style>
 </head>
 <body>
     <?php include 'menu.php'; ?>
     
     <div class="box">
-        <a href="torneio.php" class="voltar">← Voltar para lista</a>
-        <h1>🏆 Torneio: <?php echo $torneio['nome']; ?></h1>
+        <a href="torneio.php" style="text-decoration:none; color:#666;">← Voltar</a>
+        <h1>🏆 <?php echo $torneio['nome']; ?> (<?php echo str_replace('_', ' ', $torneio['formato']); ?>)</h1>
 
-        <div class="resumo-container">
-            <div class="card-estatistica card-preto">
-                <small>Total de Partidas</small>
-                <div style="font-size: 1.5rem; font-weight: bold;"><?php echo $total_jogos; ?></div>
+        <?php if ($total_jogos == 0): ?>
+        <div class="grid">
+            <div class="card-p">
+                <h3>1. Inscrever Times</h3>
+                <form method="POST">
+                    <select name="nome_time">
+                        <?php while($t = $times_disponiveis->fetch_assoc()) echo "<option value='".$t['nome']."'>".$t['nome']."</option>"; ?>
+                    </select>
+                    <button type="submit" name="inscrever_time" style="background:#28a745; color:white; border:none;">ADICIONAR AO TORNEIO</button>
+                </form>
             </div>
-            <div class="card-estatistica">
-                <small>Times Participantes</small>
-                <div style="font-size: 0.9rem; margin-top: 5px;">
-                    <?php 
-                    $nomes = [];
-                    while($t = $res_times->fetch_assoc()) $nomes[] = $t['time_nome'];
-                    echo count($nomes) > 0 ? implode(", ", $nomes) : "Nenhum time ainda";
-                    ?>
-                </div>
+
+            <div class="card-p">
+                <h3>Times Inscritos (<?php echo $times_inscritos->num_rows; ?>)</h3>
+                <ul style="font-size: 0.9rem;">
+                    <?php while($ti = $times_inscritos->fetch_assoc()) echo "<li>".$ti['time_nome']."</li>"; ?>
+                </ul>
             </div>
         </div>
-        
-		<?php if ($torneio['formato'] == 'mata_mata' && $total_jogos == 0): ?>
-    <div style="background: #fff3cd; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #ffeeba;">
-        <p><strong>Configuração de Mata-Mata:</strong> Os times já foram inscritos, agora você pode gerar os confrontos iniciais automaticamente.</p>
-        <form method="POST">
-            <button type="submit" name="gerar_chaves" style="background: #856404; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
-                🎲 SORTEAR E GERAR CONFRONTOS
-            </button>
-        </form>
-    </div>
-<?php endif; ?>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Data</th>
-                    <th>Jogo</th>
-                    <th>Placar</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if ($jogos->num_rows > 0): ?>
+        <?php if ($times_inscritos->num_rows >= 2): ?>
+            <form method="POST">
+                <button type="submit" name="gerar_chaves" class="btn-sorteio">🎲 REALIZAR SORTEIO E GERAR JOGOS</button>
+            </form>
+        <?php endif; ?>
+
+        <?php else: ?>
+            <h3>📅 Tabela de Jogos</h3>
+            <table>
+                <thead><tr><th>Data</th><th>Confronto</th><th>Placar</th></tr></thead>
+                <tbody>
                     <?php while($j = $jogos->fetch_assoc()): ?>
                     <tr>
-                        <td><strong><?php echo date('d/m', strtotime($j['data_jogo'])); ?></strong></td>
-                        <td><?php echo $j['time_casa']; ?> <span style="color: #ccc;">x</span> <?php echo $j['time_fora']; ?></td>
+                        <td><?php echo date('d/m', strtotime($j['data_jogo'])); ?></td>
+                        <td><strong><?php echo $j['time_casa']; ?></strong> x <strong><?php echo $j['time_fora']; ?></strong></td>
                         <td><?php echo $j['gols_casa']; ?> - <?php echo $j['gols_fora']; ?></td>
                     </tr>
                     <?php endwhile; ?>
-                <?php else: ?>
-                    <tr><td colspan="3" style="text-align:center; padding: 30px; color: #999;">Nenhum jogo agendado para este torneio.</td></tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
+                </tbody>
+            </table>
+            <p style="color: #666; font-size: 0.8rem; margin-top: 10px;">* Os jogos foram gerados. Para o próximo nível, vamos implementar o lançamento de resultados.</p>
+        <?php endif; ?>
     </div>
 </body>
 </html>
