@@ -135,8 +135,8 @@ $proximos_jogos = $conn->query("SELECT p.*, t.nome as nome_torneio FROM partidas
                             <?php endif; ?>
                         </td>
    <td class="col-acoes">
-		<a href="editar_partida.php?id=<?php echo $jogo['id']; ?>" style="text-decoration:none; font-size:1.2rem;" title="Editar">⚙️</a>
 		<a href="buscar.php?partida_id=<?php echo $jogo['id']; ?>&time_casa=<?php echo urlencode($jogo['time_casa']); ?>&time_fora=<?php echo urlencode($jogo['time_fora']); ?>" class="btn-escalacao">📋 ESCALAÇÃO</a>
+		<a href="editar_partida.php?id=<?php echo $jogo['id']; ?>" style="text-decoration:none; font-size:1.2rem;" title="Editar">✏️</a>
 		<a href="?excluir=<?php echo $jogo['id']; ?>" class="btn-excluir" onclick="return confirm('Excluir partida?')">❌</a>
 	</td>
                     </tr>
