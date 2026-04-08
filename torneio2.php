@@ -12,7 +12,7 @@ if (isset($_POST['inscrever_time'])) {
 
 if (isset($_POST['gerar_chaves'])) {
     $res_inscritos = $conn->query("SELECT time_nome FROM inscricoes WHERE torneio_id = $id_torneio");
-    $times_array = [];
+    $times_array = [];	
     while($row = $res_inscritos->fetch_assoc()) { $times_array[] = $row['time_nome']; }
 
     shuffle($times_array);
@@ -99,8 +99,7 @@ $total_jogos = $jogos->num_rows;
                     <?php endwhile; ?>
                 </tbody>
             </table>
-            <p style="color: #666; font-size: 0.8rem; margin-top: 10px;">* Os jogos foram gerados. Para o próximo nível, vamos implementar o lançamento de resultados.</p>
         <?php endif; ?>
     </div>
 </body>
-</html>
+</html>  
