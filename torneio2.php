@@ -41,7 +41,7 @@ $total_jogos = $jogos->num_rows;
 <head>
     <meta charset="UTF-8">
     <title>Gerenciar Torneio</title>
-    <style>
+   <style>
         body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; display: flex; flex-direction: column; align-items: center; padding: 20px; }
         .box { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 800px; }
         .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
@@ -88,6 +88,9 @@ $total_jogos = $jogos->num_rows;
         <?php else: ?>
             <h3>📅 Tabela de Jogos</h3>
             <table>
+			<div style="background: #eee; padding: 10px; border-radius: 8px; margin-bottom: 15px; font-weight: bold;">
+    📊 Total de partidas: <?php echo $total_jogos; ?> Confrontos gerados.
+</div>
                 <thead><tr><th>Data</th><th>Confronto</th><th>Placar</th></tr></thead>
                 <tbody>
                     <?php while($j = $jogos->fetch_assoc()): ?>

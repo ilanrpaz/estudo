@@ -14,10 +14,15 @@ if (isset($_POST["btn_agendar"])) {
     $fora = $_POST["time_fora"];
     $data_completa = $_POST["data_dia"] . " " . $_POST["data_hora"];
     $torneio = !empty($_POST["torneio_id"]) ? $_POST["torneio_id"] : "NULL";
+    
+    $arbitro = $_POST["arbitro"];
+    $b1 = $_POST["bandeirinha1"];
+    $b2 = $_POST["bandeirinha2"];
 
     if ($casa != $fora) {
-        $sql = "INSERT INTO partidas (time_casa, time_fora, data_jogo, gols_casa, gols_fora, torneio_id) 
-                VALUES ('$casa', '$fora', '$data_completa', 0, 0, $torneio)";
+        $sql = "INSERT INTO partidas (time_casa, time_fora, data_jogo, gols_casa, gols_fora, torneio_id, arbitro, bandeirinha1, bandeirinha2) 
+                VALUES ('$casa', '$fora', '$data_completa', 0, 0, $torneio, '$arbitro', '$b1', '$b2')";
+        
         if ($conn->query($sql)) {
             header("Location: partidas.php?agendado=1");
             exit();
@@ -106,6 +111,23 @@ $proximos_jogos = $conn->query("SELECT p.*, t.nome as nome_torneio FROM partidas
                         <?php while($tor = $torneios->fetch_assoc()) echo "<option value='".$tor['id']."'>🏆 ".$tor['nome']."</option>"; ?>
                     </select>
                 </div>
+				
+				<div class="grid-campos" style="margin-top: 15px;">
+				
+				<div class="campo">
+					<label>Árbitro Principal</label>
+					<input type="text" name="arbitro" placeholder="Nome do árbitro">
+				</div>
+				<div class="campo">
+					<label>Bandeirinha 1</label>
+					<input type="text" name="bandeirinha1" placeholder="Nome do 1º assistente">
+				</div>
+			</div>
+
+			<div class="campo">
+				<label>Bandeirinha 2</label>
+				<input type="text" name="bandeirinha2" placeholder="Nome do 2º assistente">
+			</div>
 
                 <button type="submit" name="btn_agendar" class="btn-confirmar">Confirmar Jogo</button>
             </form>
