@@ -41,7 +41,7 @@ $total_jogos = $jogos->num_rows;
 <head>
     <meta charset="UTF-8">
     <title>Gerenciar Torneio</title>
-   <style>
+    <style>
         body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; display: flex; flex-direction: column; align-items: center; padding: 20px; }
         .box { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 800px; }
         .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
@@ -50,6 +50,8 @@ $total_jogos = $jogos->num_rows;
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
         th, td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; }
         .btn-sorteio { background: #000; color: #fff; font-weight: bold; border: none; margin-top: 20px; padding: 15px; }
+        .link-confronto { text-decoration: none; color: inherit; }
+        .link-confronto:hover { color: blue; }
     </style>
 </head>
 <body>
@@ -87,16 +89,21 @@ $total_jogos = $jogos->num_rows;
 
         <?php else: ?>
             <h3>📅 Tabela de Jogos</h3>
+            <div style="background: #eee; padding: 10px; border-radius: 8px; margin-bottom: 15px; font-weight: bold;">
+                📊 Total de partidas: <?php echo $total_jogos; ?> Confrontos gerados.
+            </div>
             <table>
-			<div style="background: #eee; padding: 10px; border-radius: 8px; margin-bottom: 15px; font-weight: bold;">
-    📊 Total de partidas: <?php echo $total_jogos; ?> Confrontos gerados.
-</div>
                 <thead><tr><th>Data</th><th>Confronto</th><th>Placar</th></tr></thead>
                 <tbody>
                     <?php while($j = $jogos->fetch_assoc()): ?>
                     <tr>
                         <td><?php echo date('d/m', strtotime($j['data_jogo'])); ?></td>
-                        <td><strong><?php echo $j['time_casa']; ?></strong> x <strong><?php echo $j['time_fora']; ?></strong></td>
+                        <td>
+                            <a href="detalhes_partida.php?id=<?php echo $j['id']; ?>" class="link-confronto">
+                                <strong><?php echo $j['time_casa']; ?></strong> x <strong><?php echo $j['time_fora']; ?></strong>
+                                <br><small style="color: #999;">(Ver detalhes)</small>
+                            </a>
+                        </td>
                         <td><?php echo $j['gols_casa']; ?> - <?php echo $j['gols_fora']; ?></td>
                     </tr>
                     <?php endwhile; ?>
@@ -105,4 +112,4 @@ $total_jogos = $jogos->num_rows;
         <?php endif; ?>
     </div>
 </body>
-</html>  
+</html>
