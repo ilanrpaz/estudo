@@ -21,8 +21,8 @@ if (isset($_POST['gerar_chaves'])) {
         if (isset($times_array[$i+1])) {
             $casa = $times_array[$i];
             $fora = $times_array[$i+1];
-            $data_fake = date('Y-m-d H:i:s');
-            $conn->query("INSERT INTO partidas (time_casa, time_fora, data_jogo, torneio_id) VALUES ('$casa', '$fora', '$data_fake', $id_torneio)");
+            $data_jogo = date('Y-m-d H:i:s');
+            $conn->query("INSERT INTO partidas (time_casa, time_fora, data_jogo, torneio_id) VALUES ('$casa', '$fora', '$data_jogo', $id_torneio)");
         }
     }
     header("Location: torneio2.php?id=$id_torneio");
